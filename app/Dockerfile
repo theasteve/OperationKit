@@ -65,6 +65,19 @@ RUN curl -fsSL https://x.ai/cli/install.sh | bash \
   && chmod 755 /usr/local/bin/grok.real \
   && ln -sfn /usr/local/bin/grok.real /usr/local/bin/grok
 
+# Google Antigravity CLI (`agy`) — engine for objectives on Gemini 4 Neon
+# (obj 901948). Auth is NOT baked in and is NEVER an API key: each Google AI
+# Ultra / Pro seat signs in from Settings → Seats, and agy keeps its token in
+# that seat's own HOME (~/.gemini, file storage — there is no keyring here).
+# Self-update is off so a running card never swaps binaries mid-turn; a rebuild
+# picks up a newer agy.
+ENV AGY_CLI_DISABLE_AUTO_UPDATE=1
+RUN curl -fsSL https://antigravity.google/cli/install.sh -o /tmp/agy-install.sh \
+  && bash /tmp/agy-install.sh --dir /usr/local/bin \
+  && rm -f /tmp/agy-install.sh \
+  && chmod 755 /usr/local/bin/agy \
+  && agy --version
+
 # Playwright + Chromium for in-session browser verification.
 # Browsers cache to a shared path so all ccuser-* accounts use one install
 # (~600MB once vs per-user). The @playwright/mcp package is the MCP server
